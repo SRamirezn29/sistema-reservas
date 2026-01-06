@@ -78,7 +78,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'sistema_reservas',
         'USER': 'root',           
-        'PASSWORD': 'megadelicias123',   
+        'PASSWORD': 'Ujcv2025.16',   
         'HOST': 'localhost',
         'PORT': '3306',
     }

@@ -32,7 +32,7 @@
             <div class="form-group">
                 <label for="email" class="form-label">Correo Electrónico</label>
                 <input type="email" id="email" name="email" class="form-control" 
-                       value="{{ form_data.email }}" placeholder="usuario@institucion.edu" required>
+                       value="{{ form_data.email }}" placeholder="usuario@ejemplo.com" required>
             </div>
 
             <div class="form-group">
@@ -43,19 +43,29 @@
                 <small class="text-muted" style="font-size: 0.8rem;">Solo números (8 dígitos)</small>
             </div>
 
+            <!-- ✅ ROL ACTUALIZADO - Solo 3 opciones públicas -->
             <div class="form-group">
-                <label for="rol" class="form-label">Rol</label>
+                <label for="rol" class="form-label">¿Quién eres?</label>
                 <select id="rol" name="rol" class="form-select" required>
-                    <option value="estudiante">Estudiante</option>
-                    <option value="docente">Docente</option>
-                    <option value="administrativo">Administrativo</option>
+                    <option value="estudiante" {% if form_data.rol == 'estudiante' %}selected{% endif %}>
+                         Estudiante
+                    </option>
+                    <option value="docente" {% if form_data.rol == 'docente' %}selected{% endif %}>
+                         Docente/Profesor
+                    </option>
+                    <option value="invitado" {% if form_data.rol == 'invitado' %}selected{% endif %}>
+                         Invitado/Profesional Externo
+                    </option>
                 </select>
+                <small class="text-muted" style="font-size: 0.8rem;">
+                    Invitado: Para profesionales externos (médicos, ingenieros, etc.)
+                </small>
             </div>
 
             <div class="form-group">
                 <label for="password" class="form-label">Contraseña</label>
                 <input type="password" id="password" name="password" class="form-control" 
-                       placeholder="Mínimo 6 caracteres" required>
+                       placeholder="Mínimo 6 caracteres" required minlength="6">
             </div>
 
             <div class="form-group">
@@ -74,6 +84,11 @@
             <span class="text-light">¿Ya tienes cuenta?</span>
             <a href="{% url 'login' %}" class="auth-link">Iniciar Sesión</a>
         </div>
+
+        <!-- ⚠️ NOTA DE SEGURIDAD -->
+        <div class="alert alert-info mt-3" style="font-size: 0.85rem;">
+            <strong>ℹ️ Nota:</strong> Los roles de administrador son asignados por el personal autorizado.
+        </div>
     </div>
 </div>
 
@@ -85,6 +100,75 @@
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(20px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+/* Estilos específicos para el registro */
+.auth-container {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: linear-gradient(135deg, var(--primary-color), var(--dark-color));
+}
+
+.auth-card {
+    background: white;
+    padding: 3rem;
+    border-radius: 16px;
+    box-shadow: var(--shadow-hover);
+    width: 100%;
+    max-width: 500px;
+}
+
+.auth-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.auth-footer {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.auth-link {
+    color: var(--secondary-color);
+    text-decoration: none;
+    font-weight: 500;
+    margin-left: 0.5rem;
+}
+
+.auth-link:hover {
+    text-decoration: underline;
+}
+
+.text-light {
+    color: var(--text-light);
+}
+
+.text-muted {
+    color: #6c757d;
+}
+
+.me-2 {
+    margin-right: 0.5rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .auth-container {
+        padding: 1rem;
+        background: var(--light-color);
+    }
+    
+    .auth-card {
+        padding: 2rem;
+        box-shadow: var(--shadow);
+    }
+    
+    .auth-icon {
+        font-size: 2.5rem;
+    }
 }
 </style>
 {% endblock %}

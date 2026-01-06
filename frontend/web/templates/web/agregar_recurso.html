@@ -1,0 +1,160 @@
+{% extends 'web/base.html' %}
+
+{% block title %}Agregar Recurso - Sistema de Reservas{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="card mb-4">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="card-title">➕ Agregar Nuevo Recurso</h2>
+                    <p class="card-subtitle">Panel de administración</p>
+                </div>
+                <a href="{% url 'recursos' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i> Volver
+                </a>
+            </div>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger mx-4 mt-3">
+            <span class="me-2">⚠️</span>
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method='post'>
+            {% csrf_token %}
+            
+            <!-- NOMBRE DEL RECURSO -->
+            <div class="form-group">
+                <label class="form-label fw-bold">Nombre del Recurso:</label>
+                <input type='text' 
+                       name='nombre' 
+                       class="form-control" 
+                       placeholder="Ej: Sala de Conferencias A"
+                       value="{{ form_data.nombre }}"
+                       required>
+            </div>
+            
+            <!-- TIPO DE RECURSO -->
+            <div class="form-group">
+                <label class="form-label fw-bold">Tipo de Recurso:</label>
+                <select name='tipo' class="form-select" required>
+                    <option value=''>-- Selecciona un tipo --</option>
+                    <option value='sala' {% if form_data.tipo == 'sala' %}selected{% endif %}>
+                        🏢 Sala
+                    </option>
+                    <option value='laboratorio' {% if form_data.tipo == 'laboratorio' %}selected{% endif %}>
+                        🔬 Laboratorio
+                    </option>
+                    <option value='auditorio' {% if form_data.tipo == 'auditorio' %}selected{% endif %}>
+                        🎭 Auditorio
+                    </option>
+                    <option value='equipo' {% if form_data.tipo == 'equipo' %}selected{% endif %}>
+                        💻 Equipo
+                    </option>
+                    <option value='material' {% if form_data.tipo == 'material' %}selected{% endif %}>
+                        📦 Material
+                    </option>
+                </select>
+            </div>
+            
+            <!-- DESCRIPCIÓN -->
+            <div class="form-group">
+                <label class="form-label fw-bold">Descripción:</label>
+                <textarea name='descripcion' 
+                          class="form-control" 
+                          rows="4"
+                          placeholder="Describe las características del recurso...">{{ form_data.descripcion }}</textarea>
+                <small class="text-muted">Opcional: Agrega detalles adicionales sobre el recurso</small>
+            </div>
+            
+            <!-- BOTONES -->
+            <div class="d-flex gap-2 justify-content-end mt-4">
+                <a href="{% url 'recursos' %}" class="btn btn-secondary">
+                    Cancelar
+                </a>
+                <button type='submit' class='btn btn-success px-4'>
+                    <i class="fas fa-check me-1"></i> Guardar Recurso
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- INFORMACIÓN ADICIONAL -->
+    <div class="alert alert-info">
+        <h6 class="fw-bold mb-2">
+            <i class="fas fa-info-circle me-2"></i> Tipos de Recursos:
+        </h6>
+        <ul class="mb-0 small">
+            <li><strong>Sala:</strong> Espacios para reuniones, conferencias (Ej: Sala de Juntas A)</li>
+            <li><strong>Laboratorio:</strong> Laboratorios de cómputo, química, física, etc.</li>
+            <li><strong>Auditorio:</strong> Espacios grandes para eventos (Ej: Auditorio Principal)</li>
+            <li><strong>Equipo:</strong> Equipos electrónicos (Ej: Proyector, Laptop, Bocinas)</li>
+            <li><strong>Material:</strong> Materiales de oficina (Ej: Marcadores, Borrador, Cables)</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(20px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    margin-bottom: 0.5rem;
+    color: #495057;
+}
+
+.form-control, .form-select {
+    padding: 0.75rem;
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #28a745;
+    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 8px 8px 0 0;
+}
+
+.card-title, .card-subtitle {
+    color: white;
+    margin: 0;
+}
+
+.card-subtitle {
+    opacity: 0.9;
+    font-size: 0.9rem;
+}
+</style>
+{% endblock %}

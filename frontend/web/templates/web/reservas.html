@@ -1,129 +1,379 @@
 ﻿{% extends 'web/base.html' %}
+{% load static %} 
 
-{% block title %}Mis Reservas - Sistema de Reservas{% endblock %}
+{% block title %}Nueva Reserva - Sistema de Reservas{% endblock %}
 
 {% block content %}
 <div class="fade-in">
-    <div class="card shadow-sm border-0">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h2 class="card-title fw-bold text-primary">Mis Reservas</h2>
-                <p class="card-subtitle text-muted">Gestiona tus reservas activas</p>
+    <div class="card mb-4">
+        <div class="card-header">
+            <h2 class="card-title">📅 Nueva Reserva</h2>
+            <p class="card-subtitle">Selecciona el recurso y fecha para tu reserva</p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger mx-4 mt-3">
+            <span class="me-2">⚠️</span>
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method='post' id="reservaForm">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label">Recurso:</label>
+                <select name='recurso_id' class="form-select" required>
+                    <option value=''>Selecciona un recurso</option>
+                    {% for recurso in recursos %}
+                        {% if recurso.tipo == 'sala' or recurso.tipo == 'laboratorio' or recurso.tipo == 'auditorio' %}
+                        <option value='{{ recurso.id }}'>
+                            {{ recurso.nombre }} ({{ recurso.tipo }})
+                        </option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
             </div>
-            <a href="{% url 'nueva_reserva' %}" class="btn btn-success rounded-pill px-4">
-                <i class="fas fa-plus"></i> Nueva Reserva
-            </a>
+            
+            <div class="form-group">
+                <label class="form-label">Fecha:</label>
+                <input type='date' name='fecha' class="form-control" required min="{{ today }}">
+            </div>
+            
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label">Hora Inicio:</label>
+                    <input type='time' name='hora_inicio' class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Hora Fin:</label>
+                    <input type='time' name='hora_fin' class="form-control" required>
+                </div>
+            </div>
+
+            <div class="form-group mt-4">
+                <label class="form-label fw-bold">Materiales (Opcional):</label>
+                <p class="text-muted small mb-3">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Selecciona los equipos o materiales adicionales que necesites
+                </p>
+                
+                <div class="materiales-container">
+                    
+                    {% for recurso in recursos %}
+                        {% if recurso.tipo == 'equipo' or recurso.tipo == 'material' %}
+                        
+                            {% with 'default.png' as default_img %}
+                            {% with recurso.nombre|lower as nombre_lower %}
+                            {% with default_img as filename %}
+                            
+                            {# Lógica para seleccionar el nombre de archivo #}
+                            {% if 'datashow epson' in nombre_lower %}
+                                {% with 'Datashow_Epson_EB-X41.webp' as filename %}{% endwith %}
+                            {% elif 'datashow' in nombre_lower %}
+                                {% with 'datashow1.png' as filename %}{% endwith %}
+                            {% elif 'laptop' in nombre_lower %}
+                                {% with 'Laptop_ProBook.webp' as filename %}{% endwith %}
+                            {% elif 'bocina' in nombre_lower %}
+                                {% with 'Bocinas _JBL_Profesionales.webp' as filename %}{% endwith %}
+                            {% elif 'microfono' in nombre_lower %}
+                                {% with 'Micrófono_Inalámbrico.webp' as filename %}{% endwith %}
+                            {% elif 'pantalla' in nombre_lower %}
+                                {% with 'Pantalla_Proyección.webp' as filename %}{% endwith %}
+                            {% elif 'marcadores colores' in nombre_lower %}
+                                {% with 'utiles1.png' as filename %}{% endwith %}
+                            {% elif 'marcadores' in nombre_lower or 'borrador' in nombre_lower %}
+                                {% with 'utiles1.png' as filename %}{% endwith %}
+                            {% elif 'reglas' in nombre_lower or 'geometria' in nombre_lower %}
+                                {% with 'utiles2.png' as filename %}{% endwith %}
+                            {% elif 'apuntador' in nombre_lower or 'laser' in nombre_lower %}
+                                {% with 'Apuntador_Láser.webp' as filename %}{% endwith %}
+                            {% elif 'extension' in nombre_lower %}
+                                {% with 'Extensión_Eléctrica_5m.webp' as filename %}{% endwith %}
+                            {% elif 'adaptador hdmi' in nombre_lower %}
+                                {% with 'Adaptador_HDMI_VGA.webp' as filename %}{% endwith %}
+                            {% elif 'cable hdmi' in nombre_lower %}
+                                {% with 'Cable_HDMI_3m.webp' as filename %}{% endwith %}
+                            {% elif 'pizarra' in nombre_lower %}
+                                {% with 'Pizarra_Portatil.jpg' as filename %}{% endwith %}
+                            {% elif 'rotafolio' in nombre_lower %}
+                                {% with 'Rotafolio_con_Hojas.jpg' as filename %}{% endwith %}
+                            {% endif %}
+                            
+                            
+                            <div class="material-item-wrapper">
+                                <input type="checkbox" 
+                                           class="form-check-input" 
+                                           name="materiales[]" 
+                                           value="{{ recurso.id }}" 
+                                           id="material{{ recurso.id }}"
+                                           {% if recurso.estado != 'disponible' %}disabled{% endif %}>
+                                <label class="material-item-label" for="material{{ recurso.id }}">
+                                    <div class="material-card {% if recurso.estado != 'disponible' %}disabled{% endif %}">
+                                        <div class="material-image-container">
+                                            
+                                            {# Renderiza la imagen usando la variable 'filename' del contexto #}
+                                            <img src="{% static 'images/'|add:filename %}"
+                                                 alt="{{ recurso.nombre }}"
+                                                 class="material-image"
+                                                 >
+                                            
+                                        </div>
+                                        <div class="material-name">{{ recurso.nombre }}</div>
+                                        {% if recurso.estado != 'disponible' %}
+                                            <div class="badge bg-danger mt-1">No disponible</div>
+                                        {% endif %}
+                                    </div>
+                                </label>
+                            </div>
+                            
+                            {% endwith %}
+                            {% endwith %}
+                            {% endwith %}
+                            
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {# Mensaje de debug simple para verificar si hay materiales #}
+                    {% if not recursos %}
+                    <div class="alert alert-warning text-center" style="grid-column: 1 / -1;">
+                        No se han cargado recursos. (Verifique el Microservicio de Recursos).
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <button type='submit' class='btn btn-success btn-block mt-4'>Crear Reserva</button>
+        </form>
+        
+        <div class="alert alert-info mt-3">
+            <span class="me-2">💡</span>
+            Selecciona el recurso, fecha y horario para tu reserva. Los materiales son opcionales.
+        </div>
+    </div>
+
+    <div class='card'>
+        <div class="card-header">
+            <h3 class="card-title">Recursos Disponibles</h3>
         </div>
         
-        {% if reservas %}
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Recurso</th>
-                            <th>Fecha y Hora</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for reserva in reservas %}
-                        <tr>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="fs-4">
-                                        {% if reserva.recurso_tipo == 'sala' %}🏢
-                                        {% elif reserva.recurso_tipo == 'equipo' %}💻
-                                        {% elif reserva.recurso_tipo == 'material' %}📏
-                                        {% else %}📦{% endif %}
-                                    </span>
-                                    <div>
-                                        <div class="fw-bold">{{ reserva.recurso_nombre }}</div>
-                                        <small class="text-muted">{{ reserva.recurso_tipo|title }}</small>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="d-flex flex-column">
-                                    <span class="fw-bold">{{ reserva.fecha }}</span>
-                                    <small class="text-muted">{{ reserva.hora_inicio }} - {{ reserva.hora_fin }}</small>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="badge {% if reserva.estado == 'activa' %}bg-success{% else %}bg-danger{% endif %} rounded-pill">
-                                    {{ reserva.estado|title }}
-                                </span>
-                            </td>
-                            <td>
-                                {% if reserva.estado == 'activa' %}
-                                    <button class="btn btn-sm btn-outline-warning me-1" data-bs-toggle="modal" data-bs-target="#modalPosponer{{ reserva.id }}">
-                                        📅 Posponer
-                                    </button>
-                                    
-                                    <a href="{% url 'cancelar_reserva' reserva.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Estás seguro de cancelar esta reserva?')">
-                                        ❌ Cancelar
-                                    </a>
-                                {% else %}
-                                    <span class="text-muted">-</span>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+        {% if recursos %}
+            <div class='grid-auto'>
+                {% for recurso in recursos %}
+                    {% if recurso.tipo == 'sala' or recurso.tipo == 'laboratorio' or recurso.tipo == 'auditorio' %}
+                    <div class='card resource-card text-center'>
+                        <div class="mb-2" style="font-size: 2rem;">
+                            {% if recurso.tipo == 'sala' %}🏢
+                            {% elif recurso.tipo == 'laboratorio' %}🔬
+                            {% elif recurso.tipo == 'auditorio' %}🎭
+                            {% else %}📦{% endif %}
+                        </div>
+                        <strong class="d-block mb-1">{{ recurso.nombre }}</strong>
+                        <small class="text-light d-block mb-2">Tipo: {{ recurso.tipo }}</small>
+                        <span class='badge bg-success'>Disponible</span>
+                    </div>
+                    {% endif %}
+                {% endfor %}
             </div>
         {% else %}
-            <div class="text-center p-5 bg-light rounded-3">
-                <div class="mb-3" style="font-size: 4rem;">📋</div>
-                <h3 class="fw-bold">No tienes reservas activas</h3>
-                <p class="text-muted">¡Reserva un recurso ahora mismo!</p>
-                <a href="{% url 'nueva_reserva' %}" class="btn btn-primary rounded-pill px-4">Hacer Reserva</a>
+            <div class="alert alert-warning text-center">
+                <span class="me-2">⚠️</span>
+                No hay recursos disponibles para reservar.
             </div>
         {% endif %}
     </div>
 </div>
 
-{% for reserva in reservas %}
-    {% if reserva.estado == 'activa' %}
-    <div class="modal fade" id="modalPosponer{{ reserva.id }}" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header bg-warning bg-opacity-10">
-                    <h5 class="modal-title fw-bold text-dark">Posponer Reserva #{{ reserva.id }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                
-                <form action="{% url 'posponer_reserva' reserva.id %}" method="post">
-                    {% csrf_token %}
-                    <div class="modal-body">
-                        <p class="text-muted mb-3">Selecciona el nuevo horario para tu reserva de <strong>{{ reserva.recurso_nombre }}</strong>:</p>
-                        
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Nueva Fecha</label>
-                            <input type="date" name="fecha" class="form-control" required value="{{ reserva.fecha|date:'Y-m-d' }}">
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col">
-                                <label class="form-label fw-bold">Inicio</label>
-                                <input type="time" name="hora_inicio" class="form-control" required value="{{ reserva.hora_inicio|time:'H:i' }}">
-                            </div>
-                            <div class="col">
-                                <label class="form-label fw-bold">Fin</label>
-                                <input type="time" name="hora_fin" class="form-control" required value="{{ reserva.hora_fin|time:'H:i' }}">
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="modal-footer border-0">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                        <button type="submit" class="btn btn-warning fw-bold">Guardar Cambios</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    {% endif %}
-{% endfor %}
+<style>
+/* Estilos para la sección de Materiales */
+.materiales-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
 
+.material-item-wrapper {
+    position: relative;
+}
+
+.material-item-wrapper input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.material-item-label {
+    display: block;
+    cursor: pointer;
+    margin: 0;
+}
+
+.material-card {
+    background: white;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.material-card:hover:not(.disabled) {
+    border-color: #28a745;
+    background: #f0fff4;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.2);
+}
+
+.material-card.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #f8f9fa;
+}
+
+/* Cuando está seleccionado */
+.material-item-wrapper input[type="checkbox"]:checked + .material-item-label .material-card {
+    border-color: #28a745;
+    background: #d4edda;
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.15);
+}
+
+.material-item-wrapper input[type="checkbox"]:checked + .material-item-label .material-card::after {
+    content: "✓";
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #28a745;
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+/* Contenedor de imagen */
+.material-image-container {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.5rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 0.5rem;
+}
+
+.material-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+.material-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #495057;
+    line-height: 1.2;
+    margin-top: 0.5rem;
+    min-height: 2.4em; /* Para mantener altura consistente */
+}
+
+/* Estilos generales (Resto) */
+.resource-card {
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.resource-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--secondary-color);
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(20px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+    
+    .materiales-container {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 0.75rem;
+    }
+    
+    .material-image-container {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .material-name {
+        font-size: 0.7rem;
+    }
+    
+    .resource-card {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .materiales-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .material-image-container {
+        width: 50px;
+        height: 50px;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // Validar que hora fin sea mayor que hora inicio
+    const form = document.getElementById('reservaForm');
+    form.addEventListener('submit', function(e) {
+        const horaInicio = document.querySelector('[name="hora_inicio"]').value;
+        const horaFin = document.querySelector('[name="hora_fin"]').value;
+        
+        if (horaInicio >= horaFin) {
+            e.preventDefault();
+            alert('⚠️ La hora de fin debe ser posterior a la hora de inicio');
+        }
+    });
+});
+</script>
 {% endblock %}

@@ -10,17 +10,19 @@ urlpatterns = [
     path('reservas/', views.reservas_view, name='reservas'),
     path('reservas/nueva/', views.nueva_reserva_view, name='nueva_reserva'),
     
-   
+    # Rutas de Gestión de Recursos (ADMIN)
+    path('recursos/agregar/', views.agregar_recurso_view, name='agregar_recurso'),
+    path('recursos/eliminar/<int:recurso_id>/', views.eliminar_recurso, name='eliminar_recurso'),
+    
+    # Rutas de Gestión de Reservas
     path('reservas/cancelar/<int:reserva_id>/', views.cancelar_reserva, name='cancelar_reserva'),
     path('reservas/posponer/<int:reserva_id>/', views.posponer_reserva, name='posponer_reserva'),
     
-
     path('logout/', views.logout_view, name='logout'),
     
+    # Rutas de Recuperación de Contraseña
     path('password-reset/', views.password_reset_request, name='password_reset_request'),
     path('password-reset-confirm/', views.password_reset_confirm, name='password_reset_confirm'),
-    path('reservas/cancelar/<int:reserva_id>/', views.cancelar_reserva, name='cancelar_reserva'),
-    path('reservas/posponer/<int:reserva_id>/', views.posponer_reserva, name='posponer_reserva'),
 ]
 # ... (imports y otras vistas) ...
 

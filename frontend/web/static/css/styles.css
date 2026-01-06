@@ -29,9 +29,12 @@ body {
     color: var(--text-color);
     background-color: #f8f9fa;
     min-height: 100vh;
+    /* --- CORRECCIÓN 1: HABILITAR FLEXBOX VERTICAL EN EL BODY --- */
+    display: flex;
+    flex-direction: column;
 }
 
-/* ===== HEADER Y NAVEGACIÓN ===== */
+/* ===== HEADER Y NAVEGACIÓN (sin cambios) ===== */
 .header {
     background: linear-gradient(135deg, var(--primary-color), var(--dark-color));
     color: white;
@@ -79,8 +82,14 @@ body {
 /* ===== CONTENEDOR PRINCIPAL ===== */
 .container {
     max-width: 1200px;
-    margin: 2rem auto;
+    /* Los márgenes superiores e inferiores empujan el footer, ajustamos el superior */
+    margin-top: 2rem;
+    margin-bottom: 0; /* Aseguramos que el contenido principal no tenga margen inferior */
+    margin-left: auto;
+    margin-right: auto;
     padding: 0 2rem;
+    /* --- CORRECCIÓN 2: FORZAR AL CONTENEDOR PRINCIPAL A CRECER --- */
+    flex-grow: 1; /* Esto hace que el div contenedor ocupe todo el espacio sobrante */
 }
 
 .container-sm {
@@ -89,7 +98,7 @@ body {
     padding: 0 2rem;
 }
 
-/* ===== COMPONENTES DE BOTONES ===== */
+/* ===== COMPONENTES DE BOTONES (sin cambios) ===== */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -146,7 +155,7 @@ body {
     width: 100%;
 }
 
-/* ===== COMPONENTES DE TARJETAS ===== */
+/* ===== COMPONENTES DE TARJETAS (sin cambios) ===== */
 .card {
     background: white;
     padding: 2rem;
@@ -178,7 +187,7 @@ body {
     font-size: 1rem;
 }
 
-/* ===== SISTEMAS DE GRID ===== */
+/* ===== SISTEMAS DE GRID (sin cambios) ===== */
 .grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -197,7 +206,7 @@ body {
     gap: 1.5rem;
 }
 
-/* ===== ESTADOS Y BADGES ===== */
+/* ===== ESTADOS Y BADGES (sin cambios) ===== */
 .estado-disponible {
     color: var(--success-color);
     font-weight: bold;
@@ -263,7 +272,7 @@ body {
     color: var(--secondary-color);
 }
 
-/* ===== FORMULARIOS ===== */
+/* ===== FORMULARIOS (sin cambios) ===== */
 .form-group {
     margin-bottom: 1.5rem;
 }
@@ -300,7 +309,7 @@ body {
     cursor: pointer;
 }
 
-/* ===== TABLAS ===== */
+/* ===== TABLAS (sin cambios) ===== */
 .table {
     width: 100%;
     border-collapse: collapse;
@@ -324,7 +333,7 @@ body {
     background: rgba(52, 152, 219, 0.05);
 }
 
-/* ===== ALERTAS Y MENSAJES ===== */
+/* ===== ALERTAS Y MENSAJES (sin cambios) ===== */
 .alert {
     padding: 1rem 1.5rem;
     border-radius: 8px;
@@ -356,7 +365,7 @@ body {
     color: var(--secondary-color);
 }
 
-/* ===== UTILIDADES ===== */
+/* ===== UTILIDADES (sin cambios) ===== */
 .text-center { text-align: center; }
 .text-right { text-align: right; }
 .text-left { text-align: left; }
@@ -386,7 +395,7 @@ body {
 .gap-1 { gap: 0.5rem; }
 .gap-2 { gap: 1rem; }
 
-/* ===== RESPONSIVE ===== */
+/* ===== RESPONSIVE (sin cambios) ===== */
 @media (max-width: 768px) {
     .nav {
         flex-direction: column;
@@ -424,7 +433,7 @@ body {
     }
 }
 
-/* ===== ANIMACIONES ===== */
+/* ===== ANIMACIONES (sin cambios) ===== */
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(20px); }
     to { opacity: 1; transform: translateY(0); }
@@ -434,7 +443,7 @@ body {
     animation: fadeIn 0.5s ease-out;
 }
 
-/* ===== LOADING ===== */
+/* ===== LOADING (sin cambios) ===== */
 .loading {
     display: inline-block;
     width: 20px;

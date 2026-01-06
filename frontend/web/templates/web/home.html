@@ -42,6 +42,36 @@
     </button>
 </div>
 
+<div class="text-center mb-5 mt-5">
+    <h2 class="fw-bold text-success display-5">Servicios que Ofrecemos</h2>
+    <p class="text-muted fs-5">Reserva los espacios y equipos que necesitas para tus actividades.</p>
+</div>
+
+<div class="grid-3 mb-5">
+    <div class="card service-card p-0 overflow-hidden">
+        <img src="{% static 'images/juntas.png' %}" class="card-img-top" alt="Sala de Reunión" style="height: 180px; object-fit: cover;">
+        <div class="card-body text-center">
+            <h5 class="card-title fw-bold text-primary">Salas de Reunión</h5>
+            <p class="card-text small text-muted">Espacios equipados para juntas, talleres y seminarios, con capacidad variable.</p>
+        </div>
+    </div>
+    
+    <div class="card service-card p-0 overflow-hidden">
+        <img src="{% static 'images/laboratorio.png' %}" class="card-img-top" alt="Laboratorio de Cómputo" style="height: 180px; object-fit: cover;">
+        <div class="card-body text-center">
+            <h5 class="card-title fw-bold text-primary">Laboratorios</h5>
+            <p class="card-text small text-muted">Reserva laboratorios de computación e investigación con equipos de alta tecnología.</p>
+        </div>
+    </div>
+    
+    <div class="card service-card p-0 overflow-hidden">
+        <img src="{% static 'images/datashow1.png' %}" class="card-img-top" alt="Equipo Audiovisual" style="height: 180px; object-fit: contain; padding: 15px;">
+        <div class="card-body text-center">
+            <h5 class="card-title fw-bold text-primary">Equipos y Materiales</h5>
+            <p class="card-text small text-muted">Proyectores (Datashow), laptops y kits de oficina para complementar tu reserva.</p>
+        </div>
+    </div>
+</div>
 <div class="text-center mb-5">
     <h2 class="fw-bold text-primary display-5">Catálogo de Recursos</h2>
     <p class="text-muted fs-5">Explora nuestros equipos y espacios disponibles</p>
@@ -130,10 +160,10 @@
 
 <style>
 /* Efecto hover suave para las tarjetas */
-.hover-card { 
+.hover-card, .service-card { 
     transition: transform 0.3s ease, box-shadow 0.3s ease; 
 }
-.hover-card:hover { 
+.hover-card:hover, .service-card:hover { 
     transform: translateY(-5px); 
     box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; 
 }
